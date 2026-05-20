@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Culinary Jeopardy — Nannestad VGS</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2e;
+    --navy-mid: #152741;
+    --navy-light: #1e3a5f;
+    --gold: #f0b429;
+    --gold-light: #fcd97c;
+    --gold-dark: #c88f10;
+    --cream: #fdf6e3;
+    --cream2: #f5e9c8;
+    --green: #1a7a4a;
+    --green-light: #e8f7ef;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(240,180,41,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(30,58,95,0.8) 0%, transparent 60%);
+  }
+
+  h1, h2, h3, .label, .cell-val, button {
+    font-family: 'Oswald', sans-serif;
+  }
+
+  /* ── SETUP SCREEN ── */
+  #setup-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  .logo-area {
+    margin-bottom: 2.5rem;
+  }
+
+  .logo-area .star-row {
+    color: var(--gold);
+    font-size: 22px;
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+  }
+
+  .logo-area h1 {
+    font-size: clamp(38px, 8vw, 72px);
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(240,180,41,0.4);
+    line-height: 1;
+  }
+
+  .logo-area .subtitle {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(253,246,227,0.55);
+    margin-top: 8px;
+    text-transform: uppercase;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 400;
+  }
+
+  .setup-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    width: 100%;
+    max-width: 520px;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .setup-card h2 {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .count-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .count-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    border: 2px solid rgba(240,180,41,0.3);
+    background: rgba(255,255,255,0.04);
+    color: rgba(253,246,227,0.6);
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .count-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(240,180,41,0.08); }
+  .count-btn.selected {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  .name-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .name-row label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    width: 68px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .name-row input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(240,180,41,0.25);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--cream);
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .name-row input::placeholder { color: rgba(253,246,227,0.3); }
+  .name-row input:focus { border-color: var(--gold); }
+
+  .start-btn {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 52px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 4px 20px rgba(240,180,41,0.35);
+  }
+  .start-btn:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 6px 28px rgba(240,180,41,0.5); }
+  .start-btn:active { transform: translateY(0); }
+
+  /* ── BOARD SCREEN ── */
+  #board-screen {
+    display: none;
+    padding: 1rem;
+    min-height: 100vh;
+  }
+
+  .board-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .board-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+
+  .scores-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .score-chip {
+    background: rgba(240,180,41,0.12);
+    border: 1px solid rgba(240,180,41,0.35);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .cat-header {
+    background: var(--navy-light);
+    border: 1px solid rgba(240,180,41,0.25);
+    border-radius: 10px;
+    text-align: center;
+    padding: 10px 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--gold);
+    text-transform: uppercase;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.3;
+  }
+
+  .cell {
+    background: var(--navy-light);
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 10px;
+    text-align: center;
+    padding: 8px 4px;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(16px, 3vw, 26px);
+    font-weight: 600;
+    color: var(--gold);
+    cursor: pointer;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .cell:hover {
+    background: #264a7a;
+    border-color: var(--gold);
+    transform: scale(1.03);
+    box-shadow: 0 0 18px rgba(240,180,41,0.25);
+  }
+  .cell.used {
+    background: rgba(13,27,46,0.5);
+    border-color: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.15);
+    cursor: default;
+    font-size: 20px;
+    transform: none;
+    box-shadow: none;
+  }
+  .cell.used:hover { background: rgba(13,27,46,0.5); border-color: rgba(255,255,255,0.07); }
+
+  /* ── QUESTION SCREEN ── */
+  #question-screen {
+    display: none;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+  }
+
+  .q-category-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--gold);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-weight: 600;
+  }
+
+  .q-value-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .clue-box {
+    background: var(--navy-light);
+    border: 1px solid rgba(240,180,41,0.25);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    font-size: clamp(17px, 3vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--cream);
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reveal-btn {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    transition: all 0.15s;
+  }
+  .reveal-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .answer-box {
+    background: rgba(26,122,74,0.15);
+    border: 1px solid rgba(26,122,74,0.4);
+    border-radius: 14px;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .answer-box .a-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(150,230,180,0.7);
+    margin-bottom: 6px;
+  }
+  .answer-box .a-text {
+    font-size: 19px;
+    font-weight: 400;
+    color: #a8e6c0;
+    line-height: 1.5;
+  }
+
+  .award-section {
+    display: none;
+  }
+
+  .award-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(253,246,227,0.5);
+    margin-bottom: 10px;
+  }
+
+  .award-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .award-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(26,122,74,0.5);
+    background: rgba(26,122,74,0.12);
+    color: #a8e6c0;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .award-btn:hover { background: rgba(26,122,74,0.3); border-color: #1a7a4a; }
+
+  .award-btn.nobody {
+    border-color: rgba(192,57,43,0.4);
+    background: rgba(192,57,43,0.1);
+    color: #f1948a;
+  }
+  .award-btn.nobody:hover { background: rgba(192,57,43,0.25); border-color: var(--red); }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: rgba(253,246,227,0.5);
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: rgba(255,255,255,0.35); color: var(--cream); }
+
+  /* ── FINAL SCREEN ── */
+  #final-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  #final-screen .trophy { font-size: 56px; margin-bottom: 1rem; }
+
+  #final-screen h1 {
+    font-size: clamp(32px, 6vw, 58px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  #final-screen .final-sub {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: rgba(253,246,227,0.45);
+    margin-bottom: 2.5rem;
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+  }
+
+  .podium {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 2.5rem;
+  }
+
+  .podium-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 20px;
+  }
+
+  .podium-row.gold-row {
+    background: rgba(240,180,41,0.12);
+    border-color: rgba(240,180,41,0.4);
+  }
+
+  .podium-row .place {
+    font-size: 26px;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .podium-row .p-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    flex: 1;
+    text-align: left;
+    color: var(--cream);
+  }
+
+  .podium-row .p-score {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .play-again-btn {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    border-radius: 10px;
+    padding: 12px 40px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .play-again-btn:hover { background: var(--gold); color: var(--navy); }
+
+  /* progress bar */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    height: 5px;
+    margin: 0 auto 2rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  @media (max-width: 580px) {
+    .board-grid { gap: 4px; }
+    .cat-header { font-size: 9px; padding: 6px 3px; min-height: 44px; }
+    .cell { min-height: 46px; font-size: 14px; }
+    .setup-card { padding: 1.25rem 1.25rem; }
+    .clue-box { padding: 1.25rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="logo-area">
+    <div class="star-row">★ ★ ★</div>
+    <h1>CULINARY<br>JEOPARDY</h1>
+    <p class="subtitle">Nannestad VGS &nbsp;·&nbsp; Restaurant &amp; Matfag</p>
+  </div>
+
+  <div class="setup-card">
+    <h2>How many groups are playing?</h2>
+    <div class="count-row" id="count-row"></div>
+    <h2>Name your groups</h2>
+    <div class="name-inputs" id="name-inputs"></div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">START GAME</button>
+</div>
+
+<!-- BOARD -->
+<div id="board-screen">
+  <div class="board-header">
+    <span class="board-title">CULINARY JEOPARDY</span>
+    <div class="scores-bar" id="scores-bar"></div>
+  </div>
+  <div class="board-grid" id="board-grid"></div>
+</div>
+
+<!-- QUESTION -->
+<div id="question-screen">
+  <div class="q-meta">
+    <span class="q-category-badge" id="q-cat"></span>
+    <span class="q-value-badge" id="q-val"></span>
+  </div>
+
+  <div class="clue-box" id="q-clue"></div>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="revealAnswer()">Reveal Answer</button>
+
+  <div class="answer-box" id="answer-box">
+    <p class="a-label">Correct answer</p>
+    <p class="a-text" id="answer-text"></p>
+  </div>
+
+  <div class="award-section" id="award-section">
+    <p class="award-label">Award points — who got it right?</p>
+    <div class="award-row" id="award-row"></div>
+  </div>
+
+  <button class="back-btn" onclick="backToBoard()">
+    ← Back to board
+  </button>
+</div>
+
+<!-- FINAL -->
+<div id="final-screen">
+  <div class="trophy">🏆</div>
+  <h1>GAME OVER!</h1>
+  <p class="final-sub">Final standings</p>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%"></div></div>
+  <div class="podium" id="podium"></div>
+  <button class="play-again-btn" onclick="resetGame()">PLAY AGAIN</button>
+</div>
+
+<script>
+const CATEGORIES = [
+  "Everyday Tools",
+  "Cooking Techniques",
+  "Global Food Trends",
+  "Kitchen Safety",
+  "Famous Locations",
+  "Famous Chefs"
+];
+
+const VALUES = [100, 200, 300, 400, 500, 600];
+
+const QUESTIONS = [
+  [
+    { clue: "Identify this basic tool used to flip pancakes, burgers, or eggs in a hot pan.", answer: "What is a Spatula? (Also accepted: Turner / Flipper)" },
+    { clue: "This bowl-shaped metal or plastic tool is filled with tiny holes and is used to drain water away from cooked pasta or washed vegetables.", answer: "What is a Colander? (Also accepted: Strainer)" },
+    { clue: "This handheld tool has a sharp metal loop and is used to quickly strip the outer skin off potatoes, carrots, and apples.", answer: "What is a Peeler? (Also accepted: Vegetable Peeler)" },
+    { clue: "This tool features various sized metal holes with sharp edges, used to shred blocks of cheese or vegetables into tiny strips.", answer: "What is a Grater? (Also accepted: Box Grater / Cheese Grater)" },
+    { clue: "This heavy, long cylinder — usually made of wood or marble — is rolled over dough to flatten it out before baking pies, cookies, or pizza crusts.", answer: "What is a Rolling Pin?" },
+    { clue: "This flexible tool, often made of silicone or rubber, is used to scrape every last drop of batter or sauce cleanly out of a mixing bowl.", answer: "What is a Rubber Scraper? (Also accepted: Dough scraper / Silicone spatula)" }
+  ],
+  [
+    { clue: "To cook food in water that is hot enough to create large, rapidly breaking bubbles at the surface (usually 100°C).", answer: "What is Boiling?" },
+    { clue: "To cook food inside an oven using dry heat, commonly used for making cakes, cookies, and bread.", answer: "What is Baking?" },
+    { clue: "To cut food (like onions, peppers, or carrots) into very small, uniform squares using a kitchen knife.", answer: "What is Dicing? (Also accepted: Chopping)" },
+    { clue: "To cook foods quickly in a small amount of oil or butter in a hot frying pan.", answer: "What is Pan-frying? (Also accepted: Sautéing / Stir-frying)" },
+    { clue: "To cook food gently using only the hot vapor rising from boiling water underneath, keeping the food from actually touching the liquid.", answer: "What is Steaming?" },
+    { clue: "To stack leafy vegetables or herbs (like basil or spinach), roll them tight, and slice them into long, thin ribbons or shreds.", answer: "What is Chiffonade? (Also accepted: Ribbon cut)" }
+  ],
+  [
+    { clue: "This wildly popular Japanese dish features seasoned vinegared rice, often rolled in seaweed (nori) with ingredients like avocado, cucumber, and raw fish.", answer: "What is Sushi?" },
+    { clue: "This famous, coffee-flavoured Italian dessert is made of ladyfinger biscuits dipped in espresso, layered with mascarpone cheese, and topped with cocoa powder.", answer: "What is Tiramisu?" },
+    { clue: "This traditional European dish consists of a thin meat cutlet (usually pork or veal) that is pounded flat, coated in flour, egg, and breadcrumbs, and fried until golden brown.", answer: "What is Schnitzel?" },
+    { clue: "This major global movement focuses on minimizing environmental impact by using 'root-to-stem' or 'nose-to-tail' methods so that no leftover kitchen food ends up in the trash.", answer: "What is Zero-Waste Cooking? (Also accepted: Sustainable cooking)" },
+    { clue: "This trendy, bright-green powder made from finely ground, specially grown green tea leaves is heavily used today to flavor lattes, ice creams, and cafe desserts.", answer: "What is Matcha?" },
+    { clue: "This is the absolute maximum number of traditional stars a single restaurant can be awarded by the famous Michelin Guide for having elite, world-class food.", answer: "What is Three (3)?" }
+  ],
+  [
+    { clue: "This is the absolute first thing you should always do with warm water and soap before touching any food ingredients or kitchen equipment.", answer: "What is Wash your hands?" },
+    { clue: "To prevent cross-contamination, you should never cut raw chicken and fresh salad vegetables on the same one of these items.", answer: "What is a Cutting Board? (Also accepted: Chopping board)" },
+    { clue: "This is the standard minimum temperature (in Celsius) that cooked meat needs to reach internally to ensure harmful bacteria are safely killed.", answer: "What is 75°C? (Accept anything between 70°C and 75°C)" },
+    { clue: "If a pan of cooking oil catches fire on the kitchen stove, you should NEVER use this common liquid to put it out — it will cause an immediate fire explosion.", answer: "What is Water? (Use a metal lid or fire blanket instead!)" },
+    { clue: "This temperature range between 5°C and 60°C is given a scary name because it's where dangerous bacteria multiply the fastest on food left out of the fridge.", answer: "What is the Danger Zone?" },
+    { clue: "When carrying a sharp knife through a busy commercial kitchen, you should always hold the knife down by your side with the blade pointing in this direction.", answer: "What is Down? (Pointing toward the floor / Pointing backward)" }
+  ],
+  [
+    { clue: "This European country is famous worldwide for inventing pizza, pasta, lasagna, and creamy gelato.", answer: "What is Italy?" },
+    { clue: "This country is world-famous for its spicy street food like tacos, burritos, and fresh guacamole served with tortilla chips.", answer: "What is Mexico?" },
+    { clue: "This Southeast Asian country is famous for its perfect balance of sweet, sour, and spicy flavors in dishes like Pad Thai and aromatic green curry.", answer: "What is Thailand?" },
+    { clue: "This country is famous for giving the world flaky croissants, baguettes, and the traditional fine-dining structures used in upscale restaurants.", answer: "What is France?" },
+    { clue: "This country is incredibly famous for its massive Sunday Roasts, savory Yorkshire puddings, and the ultimate pub comfort classic: Fish and Chips.", answer: "What is the United Kingdom? (Also accepted: England / Britain)" },
+    { clue: "This South American country is legendary for its massive outdoor barbecues called Asados, where high-quality beef steaks are cooked over slow open wood fires.", answer: "What is Argentina?" }
+  ],
+  [
+    { clue: "This British TV chef is famous for his intense temper, yelling at contestants on Hell's Kitchen, and his legendary signature dish, the Beef Wellington.", answer: "Who is Gordon Ramsay?" },
+    { clue: "This iconic Norwegian chef and TV personality is famous for his restaurant Bagatelle, hosting Hellstrøm rydder opp, and teaching the public to improve their home cooking.", answer: "Who is Eyvind Hellstrøm?" },
+    { clue: "This friendly British chef is famous for creating ultra-simple recipes like 30-Minute Meals and campaigning globally to make school lunches healthier and fresher for kids.", answer: "Who is Jamie Oliver?" },
+    { clue: "This American baker became a pop-culture icon through his hit reality TV show Cake Boss, where his family-run bakery builds massive, gravity-defying custom cakes.", answer: "Who is Buddy Valastro? (Also accepted: The Cake Boss)" },
+    { clue: "Held every two years in Lyon, France, this is the name of the prestigious world chef championship where Norwegian chefs consistently win gold, silver, and bronze trophies.", answer: "What is the Bocuse d'Or? (Also accepted: World Chef Championship)" },
+    { clue: "This fictional, animated cartoon chef is a little gray rat who hides under a kitchen worker's hat to manipulate his movements and cook gourmet food in a Parisian kitchen.", answer: "Who is Remy? (Also accepted: Ratatouille)" }
+  ]
+];
+
+let groups = [];
+let scores = [];
+let used = [];
+let currentQ = null;
+let selectedGroups = 2;
+
+function init() {
+  const countRow = document.getElementById('count-row');
+  countRow.innerHTML = '';
+  for (let i = 2; i <= 5; i++) {
+    const b = document.createElement('button');
+    b.className = 'count-btn' + (i === selectedGroups ? ' selected' : '');
+    b.textContent = i;
+    b.onclick = () => selectCount(i);
+    countRow.appendChild(b);
+  }
+  renderNameInputs();
+}
+
+function selectCount(n) {
+  selectedGroups = n;
+  document.querySelectorAll('.count-btn').forEach((b, i) => {
+    b.classList.toggle('selected', i + 2 === n);
+  });
+  renderNameInputs();
+}
+
+function renderNameInputs() {
+  const cont = document.getElementById('name-inputs');
+  const existing = Array.from(cont.querySelectorAll('input')).map(i => i.value);
+  cont.innerHTML = '';
+  for (let i = 0; i < selectedGroups; i++) {
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    const lbl = document.createElement('label');
+    lbl.textContent = 'Group ' + (i + 1);
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Group ' + (i + 1);
+    inp.value = existing[i] || '';
+    row.appendChild(lbl);
+    row.appendChild(inp);
+    cont.appendChild(row);
+  }
+}
+
+function startGame() {
+  groups = [];
+  scores = [];
+  const inputs = document.querySelectorAll('#name-inputs input');
+  inputs.forEach((inp, i) => {
+    groups.push(inp.value.trim() || 'Group ' + (i + 1));
+    scores.push(0);
+  });
+  used = Array.from({ length: 6 }, () => Array(6).fill(false));
+  renderBoard();
+  show('board-screen');
+}
+
+function renderBoard() {
+  const grid = document.getElementById('board-grid');
+  grid.innerHTML = '';
+
+  CATEGORIES.forEach(cat => {
+    const h = document.createElement('div');
+    h.className = 'cat-header';
+    h.textContent = cat;
+    grid.appendChild(h);
+  });
+
+  VALUES.forEach((val, ri) => {
+    CATEGORIES.forEach((cat, ci) => {
+      const cell = document.createElement('div');
+      if (used[ci][ri]) {
+        cell.className = 'cell used';
+        cell.textContent = '✓';
+      } else {
+        cell.className = 'cell';
+        cell.textContent = '$' + val;
+        cell.onclick = () => openQuestion(ci, ri);
+      }
+      grid.appendChild(cell);
+    });
+  });
+
+  renderScores();
+  checkGameOver();
+}
+
+function renderScores() {
+  const bar = document.getElementById('scores-bar');
+  bar.innerHTML = '';
+  groups.forEach((g, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'score-chip';
+    chip.textContent = g + ': $' + scores[i];
+    bar.appendChild(chip);
+  });
+}
+
+function openQuestion(ci, ri) {
+  if (used[ci][ri]) return;
+  currentQ = { ci, ri };
+  document.getElementById('q-cat').textContent = CATEGORIES[ci];
+  document.getElementById('q-val').textContent = '$' + VALUES[ri];
+  document.getElementById('q-clue').textContent = QUESTIONS[ci][ri].clue;
+  document.getElementById('answer-box').style.display = 'none';
+  document.getElementById('award-section').style.display = 'none';
+  document.getElementById('reveal-btn').style.display = 'inline-block';
+  show('question-screen');
+}
+
+function revealAnswer() {
+  const { ci, ri } = currentQ;
+  document.getElementById('answer-text').textContent = QUESTIONS[ci][ri].answer;
+  document.getElementById('answer-box').style.display = 'block';
+  document.getElementById('reveal-btn').style.display = 'none';
+
+  const section = document.getElementById('award-section');
+  const row = document.getElementById('award-row');
+  row.innerHTML = '';
+
+  groups.forEach((g, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'award-btn';
+    btn.textContent = g + ' ✓';
+    btn.onclick = () => awardPoints(i);
+    row.appendChild(btn);
+  });
+
+  const noBtn = document.createElement('button');
+  noBtn.className = 'award-btn nobody';
+  noBtn.textContent = 'Nobody got it';
+  noBtn.onclick = () => awardPoints(-1);
+  row.appendChild(noBtn);
+
+  section.style.display = 'block';
+}
+
+function awardPoints(groupIdx) {
+  const { ci, ri } = currentQ;
+  if (groupIdx >= 0) scores[groupIdx] += VALUES[ri];
+  used[ci][ri] = true;
+  backToBoard();
+}
+
+function backToBoard() {
+  renderBoard();
+  show('board-screen');
+}
+
+function checkGameOver() {
+  const allDone = used.every(col => col.every(v => v));
+  if (allDone) setTimeout(showFinal, 600);
+}
+
+function showFinal() {
+  const ranked = groups.map((g, i) => ({ name: g, score: scores[i] }))
+    .sort((a, b) => b.score - a.score);
+
+  const podium = document.getElementById('podium');
+  podium.innerHTML = '';
+  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+
+  ranked.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'podium-row' + (i === 0 ? ' gold-row' : '');
+    row.innerHTML =
+      '<span class="place">' + medals[i] + '</span>' +
+      '<span class="p-name">' + r.name + '</span>' +
+      '<span class="p-score">$' + r.score + '</span>';
+    podium.appendChild(row);
+  });
+
+  show('final-screen');
+}
+
+function resetGame() {
+  selectedGroups = 2;
+  show('setup-screen');
+  init();
+}
+
+function show(id) {
+  document.querySelectorAll('#setup-screen, #board-screen, #question-screen, #final-screen')
+    .forEach(el => el.style.display = 'none');
+  const el = document.getElementById(id);
+  if (id === 'final-screen') {
+    el.style.display = 'flex';
+  } else {
+    el.style.display = id === 'board-screen' || id === 'question-screen' ? 'block' : 'flex';
+  }
+}
+
+// init on load
+init();
+</script>
+</body>
+</html>
